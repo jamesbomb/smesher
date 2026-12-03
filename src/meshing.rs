@@ -601,8 +601,8 @@ fn buffers_to_mesh(verts: &[Point3<f64>], idx: &[u32], task: &Task) -> Result<Me
         .map(|p| [p.x as f32, p.y as f32, p.z as f32])
         .collect();
     let mut faces: Vec<Face> = Vec::with_capacity(idx.len() / 3);
-    for tri in idx.chunks_exact(3) {
-        faces.push([tri[0], tri[1], tri[2]]);
+    for &[a, b, c] in idx.as_chunks::<3>().0 {
+        faces.push([a, b, c]);
     }
     task.set("Building mesh", 1.0)?;
     Mesh::new(vertices, faces)

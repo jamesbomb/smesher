@@ -78,13 +78,13 @@ pub fn triangulate_polygon(
         "Could not triangulate the whole boundary."
     );
     let mut faces = Vec::with_capacity(indices.len() / 3);
-    for t in indices.chunks_exact(3) {
-        let n = (points[t[1]] - points[t[0]]).cross(points[t[2]] - points[t[0]]);
+    for &[i0, i1, i2] in indices.as_chunks::<3>().0 {
+        let n = (points[i1] - points[i0]).cross(points[i2] - points[i0]);
         ensure!(
             n.length() > scale * scale * 1e-14,
             "Triangulation would create a degenerate triangle."
         );
-        let mut face = [polygon[t[0]], polygon[t[1]], polygon[t[2]]];
+        let mut face = [polygon[i0], polygon[i1], polygon[i2]];
         if n.dot(normal) < 0.0 {
             face.swap(1, 2);
         }
