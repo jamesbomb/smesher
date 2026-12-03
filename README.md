@@ -81,3 +81,7 @@ cargo run --release --example generate_benchmark -- 300 /tmp/mesh-300.stl
 `--repair --all` explicitly caps every supported simple loop, reports skipped loops, and writes a new file. `--inspect` prints a JSON report. GPU tests require real hardware; hosted CI compiles both platforms and runs the CPU/geometry tests.
 
 Architecture and interaction behavior: [ARCHITECTURE.md](docs/ARCHITECTURE.md), [INTERACTIONS.md](docs/INTERACTIONS.md). Native dependencies: [eframe](https://docs.rs/eframe/0.33.3/eframe/), [wgpu](https://docs.rs/wgpu/27.0.1/wgpu/), [cudarc](https://docs.rs/cudarc/0.19.10/cudarc/).
+
+## License
+
+Smesher is source-available under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) — see [LICENSE](LICENSE). Noncommercial use, modification, and distribution are allowed; commercial use requires a separate license from the copyright holder. This is **not** an OSI-approved open-source license.

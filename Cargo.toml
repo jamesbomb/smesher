@@ -4,7 +4,8 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Smesher — native mesh & point-cloud cut, repair, and surface recon for Windows and macOS"
-license = "MIT"
+license = "PolyForm-Noncommercial-1.0.0"
+license-file = "LICENSE"
 
 [features]
 default = ["cuda", "kazhdan"]
