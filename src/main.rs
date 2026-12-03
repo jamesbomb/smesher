@@ -137,7 +137,7 @@ fn parse_mesh_params(rest: &[OsString]) -> Result<meshing::MeshParams> {
                 {
                     bail!(
                         "--cuda requires a Windows build with the `cuda` feature \
-                         (accelerates voxel preprocess only — not the Poisson solve)"
+                         (accelerates voxel preprocess only - not the Poisson solve)"
                     );
                 }
             }

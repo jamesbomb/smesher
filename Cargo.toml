@@ -1,9 +1,9 @@
 [package]
 name = "meshfixer"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.88"
-description = "Smesher — native mesh & point-cloud cut, repair, and surface recon for Windows and macOS"
+description = "Smesher - native mesh & point-cloud cut, repair, and surface recon for Windows and macOS"
 license = "PolyForm-Noncommercial-1.0.0"
 license-file = "LICENSE"
 

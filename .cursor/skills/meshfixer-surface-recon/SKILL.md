@@ -37,7 +37,7 @@ Never recommend 2.5D XY Delaunay for general 3D objects (produces strip artifact
 
 ## Estimates
 
-1. Call / mirror `meshing::estimate_mesh_job(points, &MeshParams)` — do not invent seconds.
+1. Call / mirror `meshing::estimate_mesh_job(points, &MeshParams)` - do not invent seconds.
 2. Calibration anchors (Dec 2026 micro-bench + prior large-cloud notes):
    - **Micro ~40k pts @ depth 5:** BPA ~0.7s · Kazhdan ~0.4s · Rust Poisson ~27s.
    - Rust Poisson large-cloud: ~4.26M @ depth 5 often **7–25 min** total (~150 s/M center in `estimate_mesh_job`).

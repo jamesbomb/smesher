@@ -685,7 +685,7 @@ impl App {
             } else if closed_now {
                 "closed edges"
             } else {
-                "openings remain — cut caps applied only on new loops"
+                "openings remain - cut caps applied only on new loops"
             };
             Ok(Outcome::Changed(
                 Workspace::Mesh(doc),
@@ -1535,7 +1535,7 @@ if ui.button("Discard").clicked(){self.preview=None;self.status="Preview discard
         ui.scope_builder(egui::UiBuilder::new().max_rect(content),|ui|{ui.vertical_centered(|ui|{
             ui.label(RichText::new("MESHES AND POINT CLOUDS").color(ACCENT).size(11.0));ui.add_space(18.0);
             ui.label(RichText::new("Find the gaps.\nCut what you keep.").size(40.0).strong());ui.add_space(18.0);
-            ui.label(RichText::new("Inspect STL/OBJ repairs or LAS/LAZ clouds with an oriented\ncutting plane — preview keep vs remove before you export.").size(14.0).color(MUTED));ui.add_space(26.0);
+            ui.label(RichText::new("Inspect STL/OBJ repairs or LAS/LAZ clouds with an oriented\ncutting plane - preview keep vs remove before you export.").size(14.0).color(MUTED));ui.add_space(26.0);
             ui.add_enabled_ui(self.job.is_none(),|ui|{if ui.add(primary("Open a file…").min_size(Vec2::new(180.0,44.0))).clicked(){self.choose_open(ctx);}ui.add_space(10.0);if ui.button("Explore a practice mesh").clicked(){self.open(None,ctx);}ui.add_space(6.0);if ui.button("Explore a practice cloud").clicked(){self.open_demo_cloud(ctx);}});
             ui.add_space(24.0);ui.label(RichText::new("Or drop STL / OBJ / 3MF / LAS / LAZ anywhere in this window").size(12.0).color(MUTED));ui.add_space(8.0);ui.label(RichText::new("LOCAL FILES   ·   NATIVE RUST   ·   GPU ACCELERATED").size(9.0).color(MUTED));
         });});

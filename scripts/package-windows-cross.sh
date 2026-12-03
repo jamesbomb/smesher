@@ -15,7 +15,7 @@ fi
 
 export CARGO_TARGET_X86_64_PC_WINDOWS_GNULLVM_LINKER=x86_64-w64-mingw32-clang
 # Prefer static CRT when the toolchain honors it. Remaining api-ms-win-crt-* imports
-# are Universal CRT API sets shipped with Windows 10/11 — not side-by-side DLLs.
+# are Universal CRT API sets shipped with Windows 10/11 - not side-by-side DLLs.
 export RUSTFLAGS="${RUSTFLAGS:--C target-feature=+crt-static}"
 
 # Cross-builds often lack a working C++17 + OpenMP stack for poissonrecon (Kazhdan).

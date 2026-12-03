@@ -37,7 +37,7 @@ Use a release build for large files. Rust 1.94 or newer is recommended. Dependen
 1. **Open** or drag a `.las` / `.laz` file (or use **Explore a practice cloud**).
 2. Orient the **cutting plane** (yaw / pitch / offset in model units + Fine). Teal marks the keep side, amber the remove side. Points on the plane are kept.
 3. **Apply cut** to drop the amber side. Undo keeps two mask steps without cloning the full cloud.
-4. **Export** kept points as LAS/LAZ, or **convert to mesh** as STL/OBJ/3MF. Algorithms (UI + CLI `--algo`): **kazhdan** (default, original C++ PoissonRecon), **poisson** (pure Rust), **bpa** (fast ball pivoting). Optional: `--depth`, `--radius`, `--threads`, `--voxel`, `--screening`, `--cg-iters`, `--cuda` (Windows preprocess only — not the Poisson solve). Vertex-only OBJ opens as a cloud. Example: `smesher --mesh-cloud in.las out.stl --algo bpa`.
+4. **Export** kept points as LAS/LAZ, or **convert to mesh** as STL/OBJ/3MF. Algorithms (UI + CLI `--algo`): **kazhdan** (default, original C++ PoissonRecon), **poisson** (pure Rust), **bpa** (fast ball pivoting). Optional: `--depth`, `--radius`, `--threads`, `--voxel`, `--screening`, `--cg-iters`, `--cuda` (Windows preprocess only - not the Poisson solve). Vertex-only OBJ opens as a cloud. Example: `smesher --mesh-cloud in.las out.stl --algo bpa`.
 
 **Build notes:** `kazhdan` (default feature) needs a C++17 toolchain (Xcode CLT / MSVC). Windows CUDA meshing preprocess needs the NVIDIA driver + CUDA toolkit (`cuda` feature).
 
@@ -84,4 +84,4 @@ Architecture and interaction behavior: [ARCHITECTURE.md](docs/ARCHITECTURE.md), 
 
 ## License
 
-Smesher is source-available under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) — see [LICENSE](LICENSE). Noncommercial use, modification, and distribution are allowed; commercial use requires a separate license from the copyright holder. This is **not** an OSI-approved open-source license.
+Smesher is source-available under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0) - see [LICENSE](LICENSE). Noncommercial use, modification, and distribution are allowed; commercial use requires a separate license from the copyright holder. This is **not** an OSI-approved open-source license.

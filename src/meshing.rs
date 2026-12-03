@@ -210,7 +210,7 @@ pub fn estimate_mesh_job(points: usize, params: &MeshParams) -> MeshJobEstimate 
     };
     let mut center = center;
     if params.use_cuda {
-        // Preprocess only — modest win on voxel key stage (Windows).
+        // Preprocess only - modest win on voxel key stage (Windows).
         center *= 0.92;
     }
     let floor = match params.algo {

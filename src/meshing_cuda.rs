@@ -25,7 +25,7 @@ extern "C" __global__ void voxel_keys(
     long long ix = (long long)floor(x * inv_size);
     long long iy = (long long)floor(y * inv_size);
     long long iz = (long long)floor(z * inv_size);
-    // Pack into 63 bits (21 per axis) — coarse but fine for merge keys.
+    // Pack into 63 bits (21 per axis) - coarse but fine for merge keys.
     const long long B = 1LL << 21;
     const long long HALF = B / 2;
     ix = max(-HALF, min(HALF - 1, ix)) + HALF;

@@ -2,7 +2,7 @@
 # so that <iostream> resolves. build-macos.sh also exports these; this file
 # covers plain `cargo build` when SDKROOT is unset in the shell.
 #
-# Windows MSVC: install "Desktop development with C++" — no extra env needed.
+# Windows MSVC: install "Desktop development with C++" - no extra env needed.
 
 [env]
 # force = false: do not override a user-provided SDKROOT / BINDGEN args.
