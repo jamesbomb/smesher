@@ -156,6 +156,7 @@ pub struct App {
     smoke_ready: Option<Instant>,
 }
 
+#[allow(clippy::too_many_arguments)]
 fn cutting_plane_ui(
     ui: &mut egui::Ui,
     radius: f32,

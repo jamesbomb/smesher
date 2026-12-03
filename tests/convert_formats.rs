@@ -39,9 +39,11 @@ fn cloud_meshes_to_stl_obj_and_3mf() {
     let t = Task::default();
     let cloud = cloud::demo();
     let keep = KeepMask::all(cloud.len());
-    let mut params = meshing::MeshParams::default();
-    params.algo = meshing::MeshAlgo::Poisson;
-    params.poisson_depth = 5;
+    let params = meshing::MeshParams {
+        algo: meshing::MeshAlgo::Poisson,
+        poisson_depth: 5,
+        ..Default::default()
+    };
     let mesh = meshing::cloud_to_mesh(&cloud, &keep, params, &t).unwrap();
     assert!(!mesh.faces.is_empty());
     assert!(mesh.vertices.len() >= 3);
@@ -66,15 +68,17 @@ fn vertex_only_obj_loads_as_cloud_and_meshes() {
     match io::load_scene(&path, &t).unwrap() {
         io::SceneLoad::Cloud(cloud) => {
             assert_eq!(cloud.len(), 5);
-            let mut params = meshing::MeshParams::default();
-            params.algo = meshing::MeshAlgo::Poisson;
-            params.poisson_depth = 4;
+            let params = meshing::MeshParams {
+                algo: meshing::MeshAlgo::Poisson,
+                poisson_depth: 4,
+                ..Default::default()
+            };
             let mesh =
                 meshing::cloud_to_mesh(&cloud, &KeepMask::all(cloud.len()), params, &t).unwrap();
             assert!(!mesh.faces.is_empty());
             let out = dir.path().join("from_obj.stl");
             io::save(&out, &mesh, &[], &t).unwrap();
-            assert!(io::load(&out, &t).unwrap().faces.len() > 0);
+            assert!(!io::load(&out, &t).unwrap().faces.is_empty());
         }
         io::SceneLoad::Mesh(_) => panic!("expected vertex-only OBJ as cloud"),
     }
@@ -85,9 +89,11 @@ fn vertex_only_obj_loads_as_cloud_and_meshes() {
 fn bpa_meshes_demo_cloud() {
     let t = Task::default();
     let cloud = cloud::demo();
-    let mut params = meshing::MeshParams::default();
-    params.algo = meshing::MeshAlgo::Bpa;
-    params.bpa_radius = 0.12;
+    let params = meshing::MeshParams {
+        algo: meshing::MeshAlgo::Bpa,
+        bpa_radius: 0.12,
+        ..Default::default()
+    };
     let mesh = meshing::cloud_to_mesh(&cloud, &KeepMask::all(cloud.len()), params, &t).unwrap();
     assert!(!mesh.faces.is_empty());
 }
@@ -96,10 +102,12 @@ fn bpa_meshes_demo_cloud() {
 fn kazhdan_meshes_demo_cloud_when_enabled() {
     let t = Task::default();
     let cloud = cloud::demo();
-    let mut params = meshing::MeshParams::default();
-    params.algo = meshing::MeshAlgo::Kazhdan;
-    params.poisson_depth = 5;
-    params.cg_iters = 8;
+    let params = meshing::MeshParams {
+        algo: meshing::MeshAlgo::Kazhdan,
+        poisson_depth: 5,
+        cg_iters: 8,
+        ..Default::default()
+    };
     let mesh = meshing::cloud_to_mesh(&cloud, &KeepMask::all(cloud.len()), params, &t).unwrap();
     assert!(!mesh.faces.is_empty());
 }
@@ -107,9 +115,11 @@ fn kazhdan_meshes_demo_cloud_when_enabled() {
 #[test]
 fn estimate_mesh_job_orders_algos_reasonably() {
     let n = 1_000_000usize;
-    let mut base = meshing::MeshParams::default();
-    base.poisson_depth = 5;
-    base.algo = meshing::MeshAlgo::Poisson;
+    let mut base = meshing::MeshParams {
+        poisson_depth: 5,
+        algo: meshing::MeshAlgo::Poisson,
+        ..Default::default()
+    };
     let poisson = meshing::estimate_mesh_job(n, &base);
     base.algo = meshing::MeshAlgo::Kazhdan;
     let kazhdan = meshing::estimate_mesh_job(n, &base);

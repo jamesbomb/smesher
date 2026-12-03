@@ -491,7 +491,7 @@ fn trim_mesh_to_samples(mesh: Mesh, samples: &[Point3<f64>], task: &Task) -> Res
     let radius = trim_radius_from_samples(samples)?;
     let r2 = radius * radius;
     task.set(
-        &format!("Trimming Poisson faces farther than {radius:.3} from samples"),
+        format!("Trimming Poisson faces farther than {radius:.3} from samples"),
         0.92,
     )?;
 
@@ -555,7 +555,7 @@ fn trim_mesh_to_samples(mesh: Mesh, samples: &[Point3<f64>], task: &Task) -> Res
         ]);
     }
     task.set(
-        &format!(
+        format!(
             "Trimmed Poisson mesh: {kept}/{} faces kept",
             mesh.faces.len()
         ),
@@ -624,7 +624,7 @@ fn mesh_kazhdan(
             std::env::set_var("OMP_NUM_THREADS", params.threads.to_string());
         }
         task.set(
-            &format!(
+            format!(
                 "Kazhdan PoissonRecon (depth {}, screening→point_weight {:.2})",
                 params.poisson_depth, params.screening
             ),
@@ -691,7 +691,7 @@ fn mesh_bpa(
         auto_bpa_radius(points)?
     };
     ensure!(radius.is_finite() && radius > 0.0, "Invalid BPA radius");
-    task.set(&format!("Ball pivoting (radius {radius:.5})"), 0.50)?;
+    task.set(format!("Ball pivoting (radius {radius:.5})"), 0.50)?;
     let cloud: Vec<bpa_rs::Point> = points
         .iter()
         .zip(normals)
@@ -864,9 +864,11 @@ pub fn cloud_to_mesh_depth(
     depth: usize,
     task: &Task,
 ) -> Result<Mesh> {
-    let mut p = MeshParams::default();
-    p.poisson_depth = depth;
-    p.algo = MeshAlgo::Poisson;
+    let p = MeshParams {
+        poisson_depth: depth,
+        algo: MeshAlgo::Poisson,
+        ..Default::default()
+    };
     cloud_to_mesh(cloud, keep, p, task)
 }
 
@@ -885,10 +887,11 @@ mod tests {
 
     #[test]
     fn screening_maps_documented_range() {
-        let mut p = MeshParams::default();
-        p.screening = 99.0;
-        p.cg_iters = 0;
-        p = normalize_params(p);
+        let p = normalize_params(MeshParams {
+            screening: 99.0,
+            cg_iters: 0,
+            ..Default::default()
+        });
         assert_eq!(p.screening, 16.0);
         assert_eq!(p.cg_iters, 1);
     }

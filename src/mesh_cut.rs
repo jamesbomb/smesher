@@ -90,6 +90,7 @@ fn edge_key(a: u32, b: u32) -> (u32, u32) {
     if a < b { (a, b) } else { (b, a) }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn clip_triangle(
     mesh: &Mesh,
     face: Face,
