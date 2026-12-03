@@ -46,11 +46,8 @@ fn plane_cut_closed_cube_stays_watertight() {
     let before = topology::analyze(&m, &[], &t).unwrap();
     assert_eq!(before.boundary_edges, 0);
 
-    let plane = cut::Plane::through_point_normal(
-        glam::DVec3::new(0.5, 0.5, 0.5),
-        glam::DVec3::Z,
-    )
-    .unwrap();
+    let plane =
+        cut::Plane::through_point_normal(glam::DVec3::new(0.5, 0.5, 0.5), glam::DVec3::Z).unwrap();
     let cut = mesh_cut::cut_mesh(&m, &plane, KeepSide::Positive, &t).unwrap();
     let after = topology::analyze(&cut, &[], &t).unwrap();
     assert_eq!(after.boundary_edges, 0, "cut mesh should be watertight");
@@ -68,14 +65,12 @@ fn plane_cut_closed_cube_stays_watertight() {
 fn plane_cut_rejects_empty_halfspace() {
     let m = closed_cube();
     let t = Task::default();
-    let plane = cut::Plane::through_point_normal(
-        glam::DVec3::new(0.5, 0.5, 2.0),
-        glam::DVec3::Z,
-    )
-    .unwrap();
+    let plane =
+        cut::Plane::through_point_normal(glam::DVec3::new(0.5, 0.5, 2.0), glam::DVec3::Z).unwrap();
     let err = mesh_cut::cut_mesh(&m, &plane, KeepSide::Positive, &t).unwrap_err();
     assert!(
-        err.to_string().contains("every triangle") || err.to_string().contains("does not intersect"),
+        err.to_string().contains("every triangle")
+            || err.to_string().contains("does not intersect"),
         "{err:#}"
     );
 }

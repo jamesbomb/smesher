@@ -68,8 +68,8 @@ pub fn load_scene(path: &Path, task: &Task) -> Result<SceneLoad> {
 
 pub fn load_point_cloud(path: &Path, task: &Task) -> Result<PointCloud> {
     cloud_io::ensure_cloud_path(path)?;
-    let meta = std::fs::metadata(path)
-        .with_context(|| format!("Cannot open {}", path.display()))?;
+    let meta =
+        std::fs::metadata(path).with_context(|| format!("Cannot open {}", path.display()))?;
     ensure!(meta.len() > 0, "The file is empty.");
     match extension(path).as_str() {
         "las" | "laz" => cloud_io::read_las(path, task),

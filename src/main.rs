@@ -314,8 +314,7 @@ fn run() -> Result<()> {
             return Ok(());
         }
         "--mesh-cloud" => {
-            let input =
-                PathBuf::from(args.get(1).context("Supply an input LAS/LAZ/OBJ path")?);
+            let input = PathBuf::from(args.get(1).context("Supply an input LAS/LAZ/OBJ path")?);
             let output = PathBuf::from(args.get(2).context("Supply an output STL/OBJ/3MF path")?);
             let params = parse_mesh_params(&args[3..])?;
             let task = Task::default();

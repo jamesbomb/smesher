@@ -80,9 +80,7 @@ pub fn voxel_keys_cuda(points: &[Point3<f64>], voxel_size: f64) -> Result<Vec<i6
 }
 
 pub fn cuda_available() -> bool {
-    unsafe {
-        cudarc::driver::sys::is_culib_present() && cudarc::nvrtc::sys::is_culib_present()
-    }
+    unsafe { cudarc::driver::sys::is_culib_present() && cudarc::nvrtc::sys::is_culib_present() }
 }
 
 pub fn ensure_cuda() -> Result<()> {

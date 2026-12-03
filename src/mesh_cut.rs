@@ -16,12 +16,7 @@ use glam::DVec3;
 const EPS: f64 = 1e-9;
 
 /// Clip `mesh` to the keep half-space of `plane` and cap every simple cut loop.
-pub fn cut_mesh(
-    mesh: &Mesh,
-    plane: &Plane,
-    keep_side: KeepSide,
-    task: &Task,
-) -> Result<Mesh> {
+pub fn cut_mesh(mesh: &Mesh, plane: &Plane, keep_side: KeepSide, task: &Task) -> Result<Mesh> {
     ensure!(!mesh.faces.is_empty(), "Cannot cut an empty mesh.");
     task.set("Clipping triangles against plane", 0.0)?;
 
@@ -71,7 +66,10 @@ pub fn cut_mesh(
         let oriented = orient_loop(&vertices, loop_verts, plane, keep_side);
         match repair::triangulate_polygon(&vertices, &oriented, false) {
             Ok(caps) => faces.extend(caps),
-            Err(e) => bail!("Could not cap a cut opening ({} verts): {e:#}", oriented.len()),
+            Err(e) => bail!(
+                "Could not cap a cut opening ({} verts): {e:#}",
+                oriented.len()
+            ),
         }
     }
 
@@ -291,7 +289,13 @@ fn compact_mesh(vertices: Vec<[f32; 3]>, faces: Vec<Face>) -> Result<Mesh> {
     }
     let compact_faces: Vec<Face> = faces
         .into_iter()
-        .map(|f| [remap[f[0] as usize], remap[f[1] as usize], remap[f[2] as usize]])
+        .map(|f| {
+            [
+                remap[f[0] as usize],
+                remap[f[1] as usize],
+                remap[f[2] as usize],
+            ]
+        })
         .filter(|f| f[0] != f[1] && f[1] != f[2] && f[0] != f[2])
         .collect();
     Mesh::new(compact_verts, compact_faces)

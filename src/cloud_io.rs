@@ -97,11 +97,7 @@ pub fn read_las(path: &Path, task: &Task) -> Result<PointCloud> {
         origin.to_array(),
         offsets,
         if has_color { Some(colors) } else { None },
-        if has_intensity {
-            Some(intensity)
-        } else {
-            None
-        },
+        if has_intensity { Some(intensity) } else { None },
         snapshot,
     )
 }
@@ -133,8 +129,8 @@ pub fn write_las(path: &Path, cloud: &PointCloud, keep: &KeepMask, task: &Task) 
         .into_header()
         .context("Cannot build LAS header for export")?;
 
-    let tmp = tempfile::NamedTempFile::new_in(parent)
-        .context("Cannot create a temporary export file")?;
+    let tmp =
+        tempfile::NamedTempFile::new_in(parent).context("Cannot create a temporary export file")?;
     {
         let mut writer =
             Writer::from_path(tmp.path(), header).context("Cannot open LAS/LAZ writer")?;
@@ -181,13 +177,11 @@ pub fn write_las(path: &Path, cloud: &PointCloud, keep: &KeepMask, task: &Task) 
 }
 
 pub fn extension_is_cloud(path: &Path) -> bool {
-    path.extension()
-        .and_then(|e| e.to_str())
-        .is_some_and(|e| {
-            e.eq_ignore_ascii_case("las")
-                || e.eq_ignore_ascii_case("laz")
-                || e.eq_ignore_ascii_case("obj")
-        })
+    path.extension().and_then(|e| e.to_str()).is_some_and(|e| {
+        e.eq_ignore_ascii_case("las")
+            || e.eq_ignore_ascii_case("laz")
+            || e.eq_ignore_ascii_case("obj")
+    })
 }
 
 pub fn extension_is_las(path: &Path) -> bool {

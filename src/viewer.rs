@@ -321,11 +321,15 @@ fn initialize_points(state: &egui_wgpu::RenderState) {
             resource: uniform.as_entire_binding(),
         }],
     });
-    state.renderer.write().callback_resources.insert(PointResources {
-        pipeline,
-        uniform,
-        group,
-    });
+    state
+        .renderer
+        .write()
+        .callback_resources
+        .insert(PointResources {
+            pipeline,
+            uniform,
+            group,
+        });
 }
 
 pub struct PointChunk {

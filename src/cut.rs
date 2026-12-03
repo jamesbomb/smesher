@@ -137,11 +137,7 @@ pub fn plane_from_gizmo(center: DVec3, yaw: f32, pitch: f32, offset_units: f64) 
 }
 
 /// Display-space plane equation for a mesh (normalized by mesh bounds).
-pub fn plane_to_display_bounds(
-    plane: &Plane,
-    center: DVec3,
-    radius: f64,
-) -> ([f32; 3], f32) {
+pub fn plane_to_display_bounds(plane: &Plane, center: DVec3, radius: f64) -> ([f32; 3], f32) {
     let n = plane.normal.as_vec3();
     let c = ((plane.constant - plane.normal.dot(center)) / radius.max(1e-20)) as f32;
     (n.to_array(), c)

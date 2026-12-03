@@ -294,7 +294,11 @@ fn cloud_to_mesh_inner(
                 o[0].is_finite() && o[1].is_finite() && o[2].is_finite(),
                 "The point cloud contains non-finite coordinates."
             );
-            points.push(Point3::new(f64::from(o[0]), f64::from(o[1]), f64::from(o[2])));
+            points.push(Point3::new(
+                f64::from(o[0]),
+                f64::from(o[1]),
+                f64::from(o[2]),
+            ));
         }
     }
     ensure!(
@@ -410,11 +414,7 @@ fn voxel_merge(
 }
 
 #[cfg_attr(not(all(target_os = "windows", feature = "cuda")), allow(dead_code))]
-fn merge_by_keys(
-    points: &[Point3<f64>],
-    keys: &[i64],
-    task: &Task,
-) -> Result<Vec<Point3<f64>>> {
+fn merge_by_keys(points: &[Point3<f64>], keys: &[i64], task: &Task) -> Result<Vec<Point3<f64>>> {
     ensure!(points.len() == keys.len(), "voxel key length mismatch");
     let mut bins: AHashMap<i64, (DVec3, u32)> = AHashMap::new();
     for (i, (p, &key)) in points.iter().zip(keys).enumerate() {
@@ -548,10 +548,17 @@ fn trim_mesh_to_samples(mesh: Mesh, samples: &[Point3<f64>], task: &Task) -> Res
         if !keep {
             continue;
         }
-        faces.push([remap[face[0] as usize], remap[face[1] as usize], remap[face[2] as usize]]);
+        faces.push([
+            remap[face[0] as usize],
+            remap[face[1] as usize],
+            remap[face[2] as usize],
+        ]);
     }
     task.set(
-        &format!("Trimmed Poisson mesh: {kept}/{} faces kept", mesh.faces.len()),
+        &format!(
+            "Trimmed Poisson mesh: {kept}/{} faces kept",
+            mesh.faces.len()
+        ),
         1.0,
     )?;
     Mesh::new(vertices, faces)
@@ -584,11 +591,7 @@ fn trim_radius_from_samples(samples: &[Point3<f64>]) -> Result<f64> {
     Ok(radius)
 }
 
-fn buffers_to_mesh(
-    verts: &[Point3<f64>],
-    idx: &[u32],
-    task: &Task,
-) -> Result<Mesh> {
+fn buffers_to_mesh(verts: &[Point3<f64>], idx: &[u32], task: &Task) -> Result<Mesh> {
     ensure!(
         !idx.is_empty() && idx.len().is_multiple_of(3),
         "Reconstruction produced no triangles."
@@ -646,8 +649,7 @@ fn mesh_kazhdan(
                 None => std::env::remove_var("OMP_NUM_THREADS"),
             }
         }
-        let mesh = mesh_result
-            .map_err(|e| anyhow::anyhow!("Kazhdan PoissonRecon failed: {e}"))?;
+        let mesh = mesh_result.map_err(|e| anyhow::anyhow!("Kazhdan PoissonRecon failed: {e}"))?;
         ensure!(
             !mesh.triangles.is_empty(),
             "Kazhdan PoissonRecon produced no triangles."

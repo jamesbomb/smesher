@@ -10,9 +10,7 @@ use meshfixer::{
     cut::{self, KeepSide, Plane},
     io,
     mesh::{self, Face, Mesh},
-    mesh_cut,
-    meshing,
-    repair,
+    mesh_cut, meshing, repair,
     task::Task,
     topology::{self, Analysis},
 };
@@ -191,7 +189,11 @@ fn cutting_plane_ui(
                 .text("Fine")
                 .step_by((fine_span / 200.0).max(1e-8) as f64),
         );
-        if ui.small_button("0").on_hover_text("Reset fine nudge").clicked() {
+        if ui
+            .small_button("0")
+            .on_hover_text("Reset fine nudge")
+            .clicked()
+        {
             *fine = 0.0;
         }
     });
@@ -444,8 +446,7 @@ impl App {
                     io::SceneLoad::Cloud(cloud) => {
                         let cloud = Arc::new(cloud);
                         let keep = Arc::new(KeepMask::all(cloud.len()));
-                        let scene =
-                            Arc::new(PointScene::build(&cloud, &keep, &gpu.device, &task)?);
+                        let scene = Arc::new(PointScene::build(&cloud, &keep, &gpu.device, &task)?);
                         let name = p
                             .file_name()
                             .map(|n| n.to_string_lossy().to_string())
@@ -468,8 +469,7 @@ impl App {
                     }
                     io::SceneLoad::Mesh(loaded) => {
                         let mesh = Arc::new(loaded);
-                        let base =
-                            Arc::new(Scene::build(&mesh, &mesh.faces, &gpu.device, &task)?);
+                        let base = Arc::new(Scene::build(&mesh, &mesh.faces, &gpu.device, &task)?);
                         let metrics = compute::measure(&mesh, &[], Some(&gpu), &task)?;
                         let analysis = Arc::new(topology::analyze(&mesh, &[], &task)?);
                         let name = p
@@ -1246,17 +1246,22 @@ if ui.button("Discard").clicked(){self.preview=None;self.status="Preview discard
     }
 
     fn viewport(&mut self, ctx: &egui::Context) {
-        egui::CentralPanel::default().frame(egui::Frame::new().fill(Color32::from_rgb(16,21,28)).inner_margin(0)).show(ctx,|ui| {
-            match self.workspace.clone() {
+        egui::CentralPanel::default()
+            .frame(
+                egui::Frame::new()
+                    .fill(Color32::from_rgb(16, 21, 28))
+                    .inner_margin(0),
+            )
+            .show(ctx, |ui| match self.workspace.clone() {
                 None => self.empty(ui, ctx),
                 Some(Workspace::Cloud(doc)) => self.viewport_cloud(ui, doc),
                 Some(Workspace::Mesh(doc)) => self.viewport_mesh(ui, doc),
-            }
-        });
+            });
     }
 
     fn viewport_cloud(&mut self, ui: &mut egui::Ui, doc: CloudDoc) {
-        let (rect, response) = ui.allocate_exact_size(ui.available_size(), egui::Sense::click_and_drag());
+        let (rect, response) =
+            ui.allocate_exact_size(ui.available_size(), egui::Sense::click_and_drag());
         self.camera.interact(ui, &response);
         if response.double_clicked() {
             self.camera = Camera::default();
@@ -1291,7 +1296,10 @@ if ui.button("Discard").clicked(){self.preview=None;self.status="Preview discard
         }
         let top = rect.min + egui::vec2(20.0, 18.0);
         ui.scope_builder(
-            egui::UiBuilder::new().max_rect(egui::Rect::from_min_size(top, Vec2::new(rect.width() - 40.0, 40.0))),
+            egui::UiBuilder::new().max_rect(egui::Rect::from_min_size(
+                top,
+                Vec2::new(rect.width() - 40.0, 40.0),
+            )),
             |ui| {
                 egui::Frame::new()
                     .fill(Color32::from_rgb(27, 35, 44))
@@ -1318,10 +1326,15 @@ if ui.button("Discard").clicked(){self.preview=None;self.status="Preview discard
         );
         let bottom = rect.left_bottom() + egui::vec2(22.0, -72.0);
         ui.scope_builder(
-            egui::UiBuilder::new().max_rect(egui::Rect::from_min_size(bottom, Vec2::new(rect.width() - 44.0, 60.0))),
+            egui::UiBuilder::new().max_rect(egui::Rect::from_min_size(
+                bottom,
+                Vec2::new(rect.width() - 44.0, 60.0),
+            )),
             |ui| {
                 ui.checkbox(&mut self.fast_navigation, "Fast navigation")
-                    .on_hover_text("Samples points while moving; restores full density when still.");
+                    .on_hover_text(
+                        "Samples points while moving; restores full density when still.",
+                    );
                 ui.label(
                     RichText::new(if navigating && doc.scene.points > 500_000 {
                         "Navigation preview · full detail when still"
@@ -1341,57 +1354,160 @@ if ui.button("Discard").clicked(){self.preview=None;self.status="Preview discard
     }
 
     fn viewport_mesh(&mut self, ui: &mut egui::Ui, doc: MeshDoc) {
-            let (rect,response)=ui.allocate_exact_size(ui.available_size(),egui::Sense::click_and_drag());
-            self.camera.interact(ui,&response);
-            if response.double_clicked(){self.camera=Camera::default();}
-            let navigating=self.fast_navigation && (response.dragged() || (response.hovered() && ui.input(|i|i.smooth_scroll_delta.y.abs()>0.1)));
-            let patch=if self.show_preview {self.preview.as_ref().map(|p|p.scene.clone()).unwrap_or(doc.patches.clone())}else{doc.patches.clone()};
-            let painter=ui.painter_at(rect);
-            draw_grid(&painter,&self.camera,rect);
-            painter.add(egui_wgpu::Callback::new_paint_callback(rect,viewer::Draw {scene:doc.base.clone(),patches:patch,matrix:self.camera.matrix(rect.aspect_ratio()),wire:self.wire,navigation:navigating,preview:self.preview.is_some() && self.show_preview,section:if self.section_on{self.section}else{2.0}}));
-            if doc.preview_cut {
-                paint_cut_plane(
-                    &painter,
-                    &self.camera,
-                    rect,
-                    doc.mesh.bounds.center(),
-                    doc.mesh.bounds.radius(),
-                    &doc.plane(),
-                );
-            }
-            if self.boundaries {
-                // Bounded overlay work keeps pathological boundary-heavy meshes navigable.
-                let mut left=60_000usize;let mut pick:Option<(f32,usize)>=None;
-                let pointer=response.interact_pointer_pos().filter(|_|response.clicked());
-                for (id,boundary) in doc.analysis.loops.iter().enumerate() {
-                    if left==0 {break;}
-                    let selected=self.selected.contains(&id);let color=if selected{Color32::from_rgb(255,215,135)}else{AMBER};
-                    for (&a,&b) in boundary.vertices.iter().zip(boundary.vertices.iter().cycle().skip(1)).take(boundary.vertices.len()) {
-                        if left==0{break;}left-=1;
-                        let pa=doc.mesh.bounds.normalized(doc.mesh.vertices[a as usize]);let pb=doc.mesh.bounds.normalized(doc.mesh.vertices[b as usize]);
-                        if self.section_on && (pa[2]>self.section || pb[2]>self.section){continue;}
-                        if let (Some(a),Some(b))=(self.camera.project(pa,rect),self.camera.project(pb,rect)) {
-                            painter.line_segment([a,b],egui::Stroke::new(if selected{3.0}else{1.7},color));
-                            if let Some(p)=pointer {let delta=b-a;let t=((p-a).dot(delta)/delta.length_sq().max(0.001)).clamp(0.0,1.0);let distance=p.distance(a+delta*t);if distance<10.0 && pick.is_none_or(|(d,_)|distance<d){pick=Some((distance,id));}}
+        let (rect, response) =
+            ui.allocate_exact_size(ui.available_size(), egui::Sense::click_and_drag());
+        self.camera.interact(ui, &response);
+        if response.double_clicked() {
+            self.camera = Camera::default();
+        }
+        let navigating = self.fast_navigation
+            && (response.dragged()
+                || (response.hovered() && ui.input(|i| i.smooth_scroll_delta.y.abs() > 0.1)));
+        let patch = if self.show_preview {
+            self.preview
+                .as_ref()
+                .map(|p| p.scene.clone())
+                .unwrap_or(doc.patches.clone())
+        } else {
+            doc.patches.clone()
+        };
+        let painter = ui.painter_at(rect);
+        draw_grid(&painter, &self.camera, rect);
+        painter.add(egui_wgpu::Callback::new_paint_callback(
+            rect,
+            viewer::Draw {
+                scene: doc.base.clone(),
+                patches: patch,
+                matrix: self.camera.matrix(rect.aspect_ratio()),
+                wire: self.wire,
+                navigation: navigating,
+                preview: self.preview.is_some() && self.show_preview,
+                section: if self.section_on { self.section } else { 2.0 },
+            },
+        ));
+        if doc.preview_cut {
+            paint_cut_plane(
+                &painter,
+                &self.camera,
+                rect,
+                doc.mesh.bounds.center(),
+                doc.mesh.bounds.radius(),
+                &doc.plane(),
+            );
+        }
+        if self.boundaries {
+            // Bounded overlay work keeps pathological boundary-heavy meshes navigable.
+            let mut left = 60_000usize;
+            let mut pick: Option<(f32, usize)> = None;
+            let pointer = response
+                .interact_pointer_pos()
+                .filter(|_| response.clicked());
+            for (id, boundary) in doc.analysis.loops.iter().enumerate() {
+                if left == 0 {
+                    break;
+                }
+                let selected = self.selected.contains(&id);
+                let color = if selected {
+                    Color32::from_rgb(255, 215, 135)
+                } else {
+                    AMBER
+                };
+                for (&a, &b) in boundary
+                    .vertices
+                    .iter()
+                    .zip(boundary.vertices.iter().cycle().skip(1))
+                    .take(boundary.vertices.len())
+                {
+                    if left == 0 {
+                        break;
+                    }
+                    left -= 1;
+                    let pa = doc.mesh.bounds.normalized(doc.mesh.vertices[a as usize]);
+                    let pb = doc.mesh.bounds.normalized(doc.mesh.vertices[b as usize]);
+                    if self.section_on && (pa[2] > self.section || pb[2] > self.section) {
+                        continue;
+                    }
+                    if let (Some(a), Some(b)) =
+                        (self.camera.project(pa, rect), self.camera.project(pb, rect))
+                    {
+                        painter.line_segment(
+                            [a, b],
+                            egui::Stroke::new(if selected { 3.0 } else { 1.7 }, color),
+                        );
+                        if let Some(p) = pointer {
+                            let delta = b - a;
+                            let t =
+                                ((p - a).dot(delta) / delta.length_sq().max(0.001)).clamp(0.0, 1.0);
+                            let distance = p.distance(a + delta * t);
+                            if distance < 10.0 && pick.is_none_or(|(d, _)| distance < d) {
+                                pick = Some((distance, id));
+                            }
                         }
                     }
-                    if let Some(center)=self.camera.project(doc.mesh.bounds.normalized(boundary.center),rect)&& rect.shrink(60.0).contains(center){painter.text(center,egui::Align2::CENTER_CENTER,format!("{:02}",id+1),egui::FontId::proportional(11.0),color);}
                 }
-                if self.job.is_none() && self.preview.is_none()&& let Some((_,id))=pick {if !ui.input(|i|i.modifiers.shift){self.selected.clear();}self.selected.insert(id);}
+                if let Some(center) = self
+                    .camera
+                    .project(doc.mesh.bounds.normalized(boundary.center), rect)
+                    && rect.shrink(60.0).contains(center)
+                {
+                    painter.text(
+                        center,
+                        egui::Align2::CENTER_CENTER,
+                        format!("{:02}", id + 1),
+                        egui::FontId::proportional(11.0),
+                        color,
+                    );
+                }
             }
-            let top=rect.min+egui::vec2(20.0,18.0);
-            ui.scope_builder(egui::UiBuilder::new().max_rect(egui::Rect::from_min_size(top,Vec2::new(rect.width()-40.0,40.0))),|ui| {
-                egui::Frame::new().fill(Color32::from_rgb(27,35,44)).corner_radius(8).inner_margin(8).show(ui,|ui|{ui.horizontal(|ui| {
-                    if ui.selectable_label(!self.wire,"Solid").clicked(){self.wire=false;}
-if ui.selectable_label(self.wire,"Wireframe").clicked(){self.wire=true;}
-                    ui.separator();ui.checkbox(&mut self.boundaries,"Openings");ui.separator();
-                    if ui.button("Fit  F").clicked(){self.camera=Camera::default();}
-                    if ui.button("Top").clicked(){self.camera.pitch=1.54;self.camera.yaw=0.0;}
-                    if ui.button("Front").clicked(){self.camera.pitch=0.0;self.camera.yaw=0.0;}
-                });});
-            });
-            let bottom=rect.left_bottom()+egui::vec2(22.0,-96.0);
-            ui.scope_builder(egui::UiBuilder::new().max_rect(egui::Rect::from_min_size(bottom,Vec2::new(rect.width()-44.0,82.0))),|ui|{
+            if self.job.is_none()
+                && self.preview.is_none()
+                && let Some((_, id)) = pick
+            {
+                if !ui.input(|i| i.modifiers.shift) {
+                    self.selected.clear();
+                }
+                self.selected.insert(id);
+            }
+        }
+        let top = rect.min + egui::vec2(20.0, 18.0);
+        ui.scope_builder(
+            egui::UiBuilder::new().max_rect(egui::Rect::from_min_size(
+                top,
+                Vec2::new(rect.width() - 40.0, 40.0),
+            )),
+            |ui| {
+                egui::Frame::new()
+                    .fill(Color32::from_rgb(27, 35, 44))
+                    .corner_radius(8)
+                    .inner_margin(8)
+                    .show(ui, |ui| {
+                        ui.horizontal(|ui| {
+                            if ui.selectable_label(!self.wire, "Solid").clicked() {
+                                self.wire = false;
+                            }
+                            if ui.selectable_label(self.wire, "Wireframe").clicked() {
+                                self.wire = true;
+                            }
+                            ui.separator();
+                            ui.checkbox(&mut self.boundaries, "Openings");
+                            ui.separator();
+                            if ui.button("Fit  F").clicked() {
+                                self.camera = Camera::default();
+                            }
+                            if ui.button("Top").clicked() {
+                                self.camera.pitch = 1.54;
+                                self.camera.yaw = 0.0;
+                            }
+                            if ui.button("Front").clicked() {
+                                self.camera.pitch = 0.0;
+                                self.camera.yaw = 0.0;
+                            }
+                        });
+                    });
+            },
+        );
+        let bottom = rect.left_bottom() + egui::vec2(22.0, -96.0);
+        ui.scope_builder(egui::UiBuilder::new().max_rect(egui::Rect::from_min_size(bottom,Vec2::new(rect.width()-44.0,82.0))),|ui|{
                 ui.horizontal(|ui|{ui.checkbox(&mut self.section_on,"Section view");if self.section_on {ui.add(egui::Slider::new(&mut self.section,-1.0..=1.0).show_value(false).text("Z"));}ui.checkbox(&mut self.fast_navigation,"Fast navigation").on_hover_text("Samples triangles while moving; restores every triangle when still.");});
                 ui.label(RichText::new(if navigating && doc.base.triangles>500_000{"Navigation preview · full detail when still"}else{"Full mesh detail · original coordinates preserved"}).size(11.0).color(ACCENT));
                 ui.label(RichText::new("Drag to orbit   ·   Right-drag to pan   ·   Scroll to zoom   ·   Click an amber edge to select").size(10.0).color(MUTED));
