@@ -1,0 +1,14 @@
+[package]
+name = "poisson_reconstruction"
+version = "0.4.0"
+edition = "2021"
+description = "Screened Poisson Reconstruction (vendored with progress callbacks for Smesher)"
+license = "MIT OR Apache-2.0"
+
+[dependencies]
+fnv = "1"
+itertools = "0.14"
+nalgebra = "0.33"
+nalgebra-sparse = "0.10"
+parry3d-f64 = "0.21"
+rayon = "1"

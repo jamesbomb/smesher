@@ -1,0 +1,10 @@
+# poissonrecon (Kazhdan) uses bindgen + C++. On macOS, Clang needs the SDK
+# so that <iostream> resolves. build-macos.sh also exports these; this file
+# covers plain `cargo build` when SDKROOT is unset in the shell.
+#
+# Windows MSVC: install "Desktop development with C++" — no extra env needed.
+
+[env]
+# force = false: do not override a user-provided SDKROOT / BINDGEN args.
+SDKROOT = { value = "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk", force = false }
+BINDGEN_EXTRA_CLANG_ARGS = { value = "-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk -I/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1", force = false }

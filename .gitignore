@@ -1,0 +1,7 @@
+/target/
+/dist/
+*.stl
+*.obj
+*.log
+.DS_Store
+
