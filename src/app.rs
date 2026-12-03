@@ -268,7 +268,7 @@ fn paint_cut_plane(
         painter.add(egui::Shape::convex_polygon(
             screen.clone(),
             Color32::from_rgba_unmultiplied(103, 220, 186, 40),
-            egui::Stroke::new(1.5, Color32::from_rgb(103, 220, 186)),
+            egui::Stroke::new(1.5_f32, Color32::from_rgb(103, 220, 186)),
         ));
     }
 }
@@ -1218,7 +1218,7 @@ if ui.small_button("Clear").clicked(){self.selected.clear();}ui.label(RichText::
                 ui.label(RichText::new("Flat caps · concave loops supported · up to 4,096 edges per opening").color(MUTED).size(10.0));
                 if let Some(preview)=&self.preview {
                     ui.add_space(12.0);let count=preview.count;let triangles=preview.faces.len();let notes=preview.notes.clone();
-                    egui::Frame::new().stroke(egui::Stroke::new(1.0,Color32::from_rgb(76,179,219))).corner_radius(8).inner_margin(12).show(ui,|ui| {
+                    egui::Frame::new().stroke(egui::Stroke::new(1.0_f32,Color32::from_rgb(76,179,219))).corner_radius(8).inner_margin(12).show(ui,|ui| {
                         ui.label(RichText::new("REPAIR PREVIEW").size(10.0).color(Color32::LIGHT_BLUE));ui.label(format!("{count} caps · {triangles} new triangles"));
                         ui.checkbox(&mut self.show_preview,"Show proposed surface");ui.label(RichText::new("Check the cap from both sides. Caps are not tested for intersections with other surfaces.").size(10.0).color(MUTED));
                         for note in notes {ui.label(RichText::new(note).size(11.0).color(AMBER));}
@@ -1433,7 +1433,7 @@ if ui.button("Discard").clicked(){self.preview=None;self.status="Preview discard
                     {
                         painter.line_segment(
                             [a, b],
-                            egui::Stroke::new(if selected { 3.0 } else { 1.7 }, color),
+                            egui::Stroke::new(if selected { 3.0_f32 } else { 1.7_f32 }, color),
                         );
                         if let Some(p) = pointer {
                             let delta = b - a;
@@ -1522,14 +1522,14 @@ if ui.button("Discard").clicked(){self.preview=None;self.status="Preview discard
             let x = rect.left() + i as f32 * 55.0;
             painter.line_segment(
                 [egui::pos2(x, rect.top()), egui::pos2(x, rect.bottom())],
-                egui::Stroke::new(0.4, Color32::from_rgb(30, 38, 47)),
+                egui::Stroke::new(0.4_f32, Color32::from_rgb(30, 38, 47)),
             );
         }
         for i in 0..20 {
             let y = rect.top() + i as f32 * 55.0;
             painter.line_segment(
                 [egui::pos2(rect.left(), y), egui::pos2(rect.right(), y)],
-                egui::Stroke::new(0.4, Color32::from_rgb(30, 38, 47)),
+                egui::Stroke::new(0.4_f32, Color32::from_rgb(30, 38, 47)),
             );
         }
         let content = egui::Rect::from_center_size(rect.center(), Vec2::new(540.0, 370.0));
@@ -1684,7 +1684,7 @@ fn theme(ctx: &egui::Context) {
     visuals.window_fill = Color32::from_rgb(29, 37, 46);
     visuals.override_text_color = Some(Color32::from_rgb(221, 230, 237));
     visuals.selection.bg_fill = Color32::from_rgb(42, 83, 74);
-    visuals.selection.stroke = egui::Stroke::new(1.0, ACCENT);
+    visuals.selection.stroke = egui::Stroke::new(1.0_f32, ACCENT);
     visuals.widgets.inactive.bg_fill = Color32::from_rgb(36, 46, 57);
     visuals.widgets.hovered.bg_fill = Color32::from_rgb(53, 68, 80);
     visuals.widgets.active.bg_fill = Color32::from_rgb(48, 85, 76);
@@ -1705,7 +1705,7 @@ fn draw_grid(painter: &egui::Painter, camera: &Camera, rect: egui::Rect) {
             if let (Some(a), Some(b)) = (camera.project(a, rect), camera.project(b, rect)) {
                 painter.line_segment(
                     [a, b],
-                    egui::Stroke::new(0.5, Color32::from_rgb(32, 43, 53)),
+                    egui::Stroke::new(0.5_f32, Color32::from_rgb(32, 43, 53)),
                 );
             }
         }

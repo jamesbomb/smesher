@@ -482,7 +482,7 @@ impl egui_wgpu::CallbackTrait for Draw {
         resources: &mut egui_wgpu::CallbackResources,
     ) -> Vec<wgpu::CommandBuffer> {
         let r: &Resources = resources.get().unwrap();
-        for i in 0..2 {
+        for (i, buffer) in r.uniforms.iter().enumerate() {
             let color = if i == 0 {
                 [0.49, 0.59, 0.66, 1.0]
             } else if self.preview {
@@ -495,7 +495,7 @@ impl egui_wgpu::CallbackTrait for Draw {
                 color,
                 options: [self.wire as u32 as f32, self.section, 0.0, 0.0],
             };
-            queue.write_buffer(&r.uniforms[i], 0, bytemuck::bytes_of(&uniform));
+            queue.write_buffer(buffer, 0, bytemuck::bytes_of(&uniform));
         }
         Vec::new()
     }

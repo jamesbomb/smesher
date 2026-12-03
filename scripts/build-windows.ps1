@@ -5,6 +5,10 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-Location (Split-Path $PSScriptRoot -Parent)
 # Default features: cuda + kazhdan. Kazhdan needs MSVC C++17 (Desktop development with C++).
+# PoissonRecon's templates only parse in MSVC conformance mode.
+if (-not $env:CXXFLAGS_x86_64_pc_windows_msvc) {
+    $env:CXXFLAGS_x86_64_pc_windows_msvc = '/permissive- /EHsc /bigobj -DNOMINMAX'
+}
 $featureArgs = @()
 if ($WithoutCuda -or $WithoutKazhdan) {
     $enabled = @()

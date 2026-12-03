@@ -9,7 +9,8 @@ if command -v xcrun >/dev/null 2>&1; then
 fi
 cargo test --locked --all-targets
 cargo build --locked --release
-rm -rf dist/Smesher.app
+VERSION="$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)"
+rm -rf dist/Smesher.app dist/Smesher-macOS.zip
 mkdir -p dist/Smesher.app/Contents/MacOS dist/Smesher.app/Contents/Resources
 cp target/release/smesher dist/Smesher.app/Contents/MacOS/Smesher
 if [ -f assets/Smesher.icns ]; then
@@ -17,7 +18,7 @@ if [ -f assets/Smesher.icns ]; then
 fi
 # Document UTIs matter on macOS: the system maps ".obj" to Objective-C source by default,
 # which hides Wavefront OBJ meshes in the open panel unless this app declares its own type.
-cat > dist/Smesher.app/Contents/Info.plist <<'PLIST'
+cat > dist/Smesher.app/Contents/Info.plist <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
@@ -27,7 +28,7 @@ cat > dist/Smesher.app/Contents/Info.plist <<'PLIST'
 <key>CFBundleIdentifier</key><string>local.smesher.app</string>
 <key>CFBundleIconFile</key><string>Smesher</string>
 <key>CFBundleVersion</key><string>1</string>
-<key>CFBundleShortVersionString</key><string>0.1.0</string>
+<key>CFBundleShortVersionString</key><string>${VERSION}</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>NSHighResolutionCapable</key><true/>
 <key>CFBundleDocumentTypes</key>
@@ -129,4 +130,6 @@ cat > dist/Smesher.app/Contents/Info.plist <<'PLIST'
 </array>
 </dict></plist>
 PLIST
-printf '%s\n' 'Ready: dist/Smesher.app (local, unsigned build)'
+# ditto keeps the executable bit and bundle metadata that a plain artifact upload would drop.
+ditto -c -k --keepParent dist/Smesher.app dist/Smesher-macOS.zip
+printf '%s\n' 'Ready: dist/Smesher.app and dist/Smesher-macOS.zip (local, unsigned build)'
